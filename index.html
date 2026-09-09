@@ -303,6 +303,93 @@
         .product-card:hover .add-badge { background: #D4AF37; color: black; border-color: transparent; }
 
 
+        /* TÍTULO DE CATEGORÍA */
+        .cat-title {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            margin: 24px 0 12px;
+            font-size: 12px;
+            font-weight: 700;
+            letter-spacing: 0.12em;
+            text-transform: uppercase;
+            color: #D4AF37;
+        }
+        .cat-title:first-child { margin-top: 8px; }
+        .cat-title::after {
+            content: '';
+            flex: 1;
+            height: 1px;
+            background: linear-gradient(90deg, rgba(212, 175, 55, 0.35), transparent);
+        }
+        .cat-count {
+            font-size: 11px;
+            font-weight: 600;
+            color: #71717a;
+            letter-spacing: 0.04em;
+        }
+
+        /* SELECTOR DE TALLA */
+        .size-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(52px, 1fr));
+            gap: 8px;
+        }
+        .size-chip {
+            background: rgba(5, 5, 5, 0.8);
+            border: 1.5px solid rgba(68, 68, 68, 0.6);
+            color: #f3f4f6;
+            border-radius: 10px;
+            padding: 12px 4px;
+            font-weight: 700;
+            font-size: 14px;
+            cursor: pointer;
+            transition: all 0.2s cubic-bezier(0.4, 0, 0.2, 1);
+        }
+        .size-chip:hover:not(.disabled) {
+            border-color: rgba(212, 175, 55, 0.5);
+            transform: translateY(-2px);
+        }
+        .size-chip.selected {
+            background: linear-gradient(135deg, #D4AF37 0%, #E6C96C 100%);
+            border-color: transparent;
+            color: #0a0a0a;
+            box-shadow: 0 0 16px rgba(212, 175, 55, 0.3);
+        }
+        .size-chip.disabled {
+            opacity: 0.35;
+            cursor: not-allowed;
+            text-decoration: line-through;
+            text-decoration-color: rgba(239, 68, 68, 0.8);
+        }
+
+        /* Chip de talla dentro de la tarjeta del carrito */
+        .cart-size {
+            display: inline-block;
+            background: rgba(212, 175, 55, 0.12);
+            border: 1px solid rgba(212, 175, 55, 0.3);
+            color: #D4AF37;
+            border-radius: 6px;
+            padding: 1px 7px;
+            font-size: 11px;
+            font-weight: 700;
+            margin-left: 6px;
+        }
+
+        /* Aviso de talla en la tarjeta de producto.
+           La especificidad tiene que ganarle a `.product-info p`, que pinta el
+           precio en dorado y en negritas: si no, el aviso compite con el precio. */
+        .product-info .size-hint {
+            font-size: 10px;
+            color: #8a8a93;
+            font-weight: 600;
+            letter-spacing: 0.06em;
+            margin-top: 5px;
+            white-space: nowrap;
+            overflow: hidden;
+            text-overflow: ellipsis;
+        }
+
         /* --- NUEVO ESTILO DE UPLOAD PREMIUM --- */
         .upload-box {
             border: 2px dashed rgba(68, 68, 68, 0.6);
@@ -458,21 +545,7 @@
         <!-- Contenedor del Formulario -->
         <main class="max-w-3xl mx-auto p-6 sm:p-8 md:p-10 form-container">
 
-            <!-- Selector de Pestañas -->
-            <div class="mb-8 p-1.5 bg-black/40 rounded-xl grid grid-cols-2 gap-2">
-                <button id="tab-pagos" class="tab-button active">
-                    <i data-lucide="credit-card" class="inline-block w-4 h-4 mr-1.5"></i>
-                    Pago Completo
-                </button>
-                <button id="tab-apartados" class="tab-button">
-                    <i data-lucide="calendar-check" class="inline-block w-4 h-4 mr-1.5"></i>
-                    Apartado
-                </button>
-            </div>
-
-            <!-- Contenido de Pestañas -->
             <div>
-                <!-- SECCIÓN DE PAGO COMPLETO -->
                 <div id="content-pagos">
                     <form id="form-pago" class="space-y-6">
                         
@@ -584,8 +657,8 @@
                         <!-- 2. Tu Pedido -->
                         <h2 class="text-2xl font-bold text-white section-title">2. Selección de Productos</h2>
                         <div>
-                            <label class="block text-sm font-medium text-gray-300 mb-2">Haz clic para agregar al carrito:</label>
-                            <div id="product-grid-pago" class="product-grid">
+                            <label class="block text-sm font-medium text-gray-300 mb-2">Haz clic en una pieza para agregarla al carrito:</label>
+                            <div id="product-grid-pago">
                                 <!-- Cards generadas por JS -->
                             </div>
                         </div>
@@ -680,128 +753,6 @@
                     </form>
                 </div>
 
-                <!-- SECCIÓN DE APARTADOS -->
-                <div id="content-apartados" style="display: none;">
-                    <form id="form-apartado" class="space-y-6">
-                        <div class="bg-yellow-500/10 border-l-4 border-yellow-500 p-4 rounded text-sm text-gray-300">
-                            <i data-lucide="info" class="inline-block w-4 h-4 mr-1 text-yellow-500"></i>
-                            Usa esta sección solo si vas a realizar un <strong>apartado</strong> de producto.
-                        </div>
-                        
-                        <!-- 1. Datos Personales -->
-                        <h2 class="text-2xl font-bold text-white section-title">1. Tus Datos</h2>
-                        <div class="space-y-4">
-                            <div>
-                                <label for="nombre-apartado" class="block text-sm font-medium text-gray-300 mb-2">Nombre Completo *</label>
-                                <input type="text" id="nombre-apartado" class="form-input" required>
-                            </div>
-                            <div>
-                                <label for="instagram-apartado" class="block text-sm font-medium text-gray-300 mb-2">Instagram</label>
-                                <input type="text" id="instagram-apartado" class="form-input" placeholder="@tu_usuario">
-                            </div>
-                            <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
-                                <div>
-                                    <label for="email-apartado" class="block text-sm font-medium text-gray-300 mb-2">Correo *</label>
-                                    <input type="email" id="email-apartado" class="form-input" required>
-                                </div>
-                                <div>
-                                    <label for="confirm-email-apartado" class="block text-sm font-medium text-gray-300 mb-2">Confirma Correo *</label>
-                                    <input type="email" id="confirm-email-apartado" class="form-input" required>
-                                </div>
-                            </div>
-                            <div>
-                                <label for="telefono-apartado" class="block text-sm font-medium text-gray-300 mb-2">Teléfono *</label>
-                                <input type="tel" id="telefono-apartado" class="form-input" required>
-                            </div>
-                        </div>
-
-                        <div class="premium-divider"></div>
-
-                        <!-- 2. Selección -->
-                        <h2 class="text-2xl font-bold text-white section-title">2. Producto a Apartar</h2>
-                        <div>
-                            <label class="block text-sm font-medium text-gray-300 mb-2">Selecciona la pieza para reservar:</label>
-                            <div id="product-grid-apartado" class="product-grid">
-                                <!-- Cards generadas por JS -->
-                            </div>
-                            <input type="hidden" id="selected-hat-apartado-id" required>
-                        </div>
-                        
-                        <div class="premium-divider"></div>
-
-                        <!-- 3. Comprobante -->
-                        <h2 class="text-2xl font-bold text-white section-title">3. Confirmación</h2>
-                        <div>
-
-                            <!-- Información de Depósito -->
-                            <div class="bg-gray-800/50 border border-gray-700 rounded-xl p-5 mb-6">
-                                <h4 class="text-yellow-500 font-bold mb-3 flex items-center">
-                                    <i data-lucide="landmark" class="w-5 h-5 mr-2"></i> Información para Depósito o Transferencia
-                                </h4>
-                                <div class="grid grid-cols-1 md:grid-cols-2 gap-4 text-sm text-gray-300">
-                                    <div class="bg-black/40 p-3 rounded-lg border border-gray-700/50">
-                                        <p class="font-bold text-white mb-1">💳 Banorte (Transferencia)</p>
-                                        <p class="font-mono text-yellow-400 text-base mb-1 tracking-wider">4189 1432 3564 4021</p>
-                                        <p class="text-xs text-gray-400">Karla Liliana Ibarra López</p>
-                                    </div>
-                                    <div class="bg-black/40 p-3 rounded-lg border border-gray-700/50">
-                                        <p class="font-bold text-white mb-1">💳 Bancoppel (Transferencia o Depósito)</p>
-                                        <p class="font-mono text-yellow-400 text-base mb-1 tracking-wider">4169 1614 7280 5893</p>
-                                        <p class="text-xs text-gray-400">Karla Liliana Ibarra López</p>
-                                    </div>
-                                </div>
-                            </div>
-
-                            <label class="block text-sm font-medium text-gray-300 mb-3">Sube tu Comprobante de Apartado *</label>
-                            
-                            <div class="upload-box" id="upload-box-apartado">
-                                <input type="file" id="comprobante-apartado" class="hidden-file-input" accept="image/png, image/jpeg, .heic" required>
-                                
-                                <!-- Estado Inicial -->
-                                <div class="upload-content" id="upload-placeholder-apartado">
-                                    <div class="upload-icons">
-                                        <!-- Icono Ticket -->
-                                        <div class="upload-icon-item">
-                                            <div class="upload-icon-circle">
-                                                <i data-lucide="receipt" class="text-yellow-500 w-7 h-7"></i>
-                                            </div>
-                                            <span class="text-xs font-semibold text-gray-400">Ticket Físico</span>
-                                        </div>
-                                        <!-- Separador -->
-                                        <div class="h-12 w-px bg-gray-700/50"></div>
-                                        <!-- Icono Screenshot -->
-                                        <div class="upload-icon-item">
-                                            <div class="upload-icon-circle">
-                                                <i data-lucide="smartphone" class="text-yellow-500 w-7 h-7"></i>
-                                            </div>
-                                            <span class="text-xs font-semibold text-gray-400">Transferencia</span>
-                                        </div>
-                                    </div>
-                                    <p class="upload-text-main">Toca aquí para subir Foto o Screenshot</p>
-                                    <p class="upload-text-sub">Aceptamos: PNG, JPG, HEIC</p>
-                                </div>
-
-                                <!-- Estado Preview -->
-                                <div class="preview-container" id="preview-container-apartado">
-                                    <img id="preview-img-apartado" src="" class="preview-img">
-                                    <button type="button" class="change-file-btn" id="change-file-apartado">
-                                        <i data-lucide="refresh-cw" class="w-4 h-4 mr-2"></i> Cambiar imagen
-                                    </button>
-                                </div>
-                            </div>
-                        </div>
-
-                        <div id="error-message-apartado" class="text-red-400 text-sm font-medium bg-red-500/10 p-4 rounded-lg border border-red-500/20" style="display: none;"></div>
-                        
-                        <button type="submit" class="submit-button group mt-6">
-                            <span class="button-text inline-flex items-center">
-                                <i data-lucide="send" class="inline-block w-5 h-5 mr-2 group-hover:translate-x-1 transition-transform"></i>
-                                Confirmar Apartado
-                            </span>
-                            <div class="loading-spinner mx-auto" style="display: none;"></div>
-                        </button>
-                    </form>
-                </div>
             </div>
         </main>
     </div>
@@ -813,6 +764,14 @@
             <p id="modal-hat-price" class="text-lg text-yellow-500 mb-4 font-bold">$0.00</p>
             <img id="modal-hat-image" src="" alt="Producto" class="w-full h-48 object-cover rounded-lg mb-4 border border-gray-700">
             
+            <div class="mb-5" id="modal-size-wrap" style="display: none;">
+                <label class="block text-sm font-medium text-gray-300 mb-2">Talla</label>
+                <div id="modal-sizes" class="size-grid"></div>
+                <p id="modal-size-error" class="text-xs text-red-400 mt-2" style="display: none;">
+                    <i data-lucide="alert-circle" class="inline-block w-3 h-3 mr-1 align-text-bottom"></i>Elige una talla para continuar.
+                </p>
+            </div>
+
             <div class="mb-6">
                 <label for="modal-quantity" class="block text-sm font-medium text-gray-300 mb-2">Cantidad</label>
                 <input type="number" id="modal-quantity" class="form-input text-center text-xl font-bold" value="1" min="1" max="5">
@@ -854,22 +813,53 @@
         // --- Webhook URL ---
         const webhookUrl = "https://n8n.srv840532.hstgr.cloud/webhook/b54d2f6f-05cf-406a-a18d-37a688fecadc";
 
-        // --- CATÁLOGO DE PRODUCTOS ACTUALIZADO (V3) ---
+        // --- CATÁLOGO ---
+        // Sincronizado con Shopify el 9 de septiembre de 2026: son los productos
+        // ACTIVOS y publicados en el canal de la app (Star Hats Club Headless).
+        // Quedan fuera los 18 drops pasados (inventario 0, etiqueta starclub:bloqueado)
+        // y las 2 piezas en preventa. Para regenerarlo: consultar el Storefront API.
         const hatData = [
-            { id: 1, name: "Galaxy Star 🧢", price: 1499.00, image: "https://i.ibb.co/d0bwVxsK/Whats-App-Image-2026-03-24-at-18-17-45-1.jpg" },
-            { id: 2, name: "LA Star All Around 🧢", price: 1499.00, image: "https://i.ibb.co/8njW0fPY/trabajemos-con-la-202604080748.jpg" },
-            { id: 3, name: "Shine Like A Star 🧢", price: 1499.00, image: "https://i.ibb.co/5X69n4hs/Foto-de-producto-202603281234-1.jpg" },
-            { id: 4, name: "NY White All Around 🧢", price: 1499.00, image: "https://i.ibb.co/84S5hN2T/Dame-uan-foto-de-esta-gorra-en-fondo-blanco-2k-delpmaspu.jpg" },
-            { id: 5, name: "Playera Aniversario Negra 👕", price: 899.00, image: "https://i.ibb.co/v4n2qdL3/Hagamos-que-la-playera-sea-negra-2k-delpmaspu.jpg" },
-            { id: 6, name: "Playera Aniversario Blanca 👕", price: 899.00, image: "https://i.ibb.co/S4rDzXfq/Dame-uan-foto-super-profesiona-de-esta-playera-que-delpmaspu-1.jpg" }
+            { id: 1, cat: "Gorra", name: "GALAXY STAR 🧢", price: 1499.00, image: "https://cdn.shopify.com/s/files/1/0740/2464/8948/files/copy_8aa2ca3c-4fea-47b5-8675-a4167848b252.png?v=1776660031", sizes: null },
+            { id: 2, cat: "Gorra", name: "LA STAR ALL AROUND 🧢", price: 1499.00, image: "https://cdn.shopify.com/s/files/1/0740/2464/8948/files/IMG-0073.png?v=1776659952", sizes: null },
+            { id: 3, cat: "Gorra", name: "SHINE LIKE A STAR 🧢", price: 1499.00, image: "https://cdn.shopify.com/s/files/1/0740/2464/8948/files/copy_B4638AC9-9E15-467D-A245-B1700E8F84B6.png?v=1776660069", sizes: null },
+            { id: 4, cat: "Gorra", name: "NY WHITE ALL AROUND 🧢", price: 1499.00, image: "https://cdn.shopify.com/s/files/1/0740/2464/8948/files/copy_F1B19B1C-4BBC-4497-9CF1-48C92A72F70A.png?v=1776660003", sizes: null },
+            { id: 5, cat: "Playera", name: "Crystal Black Star 👕", price: 999.00, image: "https://cdn.shopify.com/s/files/1/0740/2464/8948/files/CrystalBlackstarBack.png?v=1787867035", sizes: [{ t: "XS", ok: true }, { t: "S", ok: true }, { t: "M", ok: true }, { t: "L", ok: true }, { t: "XL", ok: true }] },
+            { id: 6, cat: "Playera", name: "Crystal White Star 👕", price: 999.00, image: "https://cdn.shopify.com/s/files/1/0740/2464/8948/files/IMG_4466.png?v=1788568526", sizes: [{ t: "XS", ok: true }, { t: "S", ok: true }, { t: "M", ok: true }, { t: "L", ok: false }, { t: "XL", ok: true }] },
+            { id: 7, cat: "Playera", name: "DICE STAR BLACK 👕", price: 999.00, image: "https://cdn.shopify.com/s/files/1/0740/2464/8948/files/WhatsAppImage2026-04-11at14.08.05.png?v=1776447633", sizes: [{ t: "XS", ok: true }, { t: "S", ok: true }, { t: "M", ok: true }, { t: "L", ok: true }, { t: "XL", ok: false }] },
+            { id: 8, cat: "Playera", name: "DICE STAR WHITE 👕", price: 999.00, image: "https://cdn.shopify.com/s/files/1/0740/2464/8948/files/WhatsAppImage2026-04-11at14.08.05-2.png?v=1776447633", sizes: [{ t: "XS", ok: true }, { t: "S", ok: true }, { t: "M", ok: true }, { t: "L", ok: true }, { t: "XL", ok: false }] },
+            { id: 9, cat: "Playera", name: "CRYSTAL STAR 1.0 👕", price: 999.00, image: "https://cdn.shopify.com/s/files/1/0740/2464/8948/files/Untitleddesign_1_552dcceb-a9c8-4d36-a1ff-6c2a4fed97ef.png?v=1787872202", sizes: [{ t: "XS", ok: true }, { t: "S", ok: true }, { t: "M", ok: true }, { t: "L", ok: false }, { t: "XL", ok: false }] },
+            { id: 10, cat: "Piel", name: "CROSSBODY LEATHER STAR 👝", price: 2500.00, image: "https://cdn.shopify.com/s/files/1/0740/2464/8948/files/5_0ca6eb6f-2b42-428b-bdc9-9d2b672ac16e.png?v=1776447198", sizes: null },
+            { id: 11, cat: "Piel", name: "Wallet Leather Star 👝", price: 799.00, image: "https://cdn.shopify.com/s/files/1/0740/2464/8948/files/6_6c7f02ce-6292-4550-bbf4-424f55799347.png?v=1766600196", sizes: null },
+            { id: 12, cat: "Piel", name: "Card Holder Star Leather 👝", price: 399.00, image: "https://cdn.shopify.com/s/files/1/0740/2464/8948/files/7_a992a1bf-1791-42fb-8175-a92725d89920.png?v=1766600266", sizes: null },
+            { id: 13, cat: "Joyeria", name: "COMPLETE SHC CHAIN COLLECTION ⛓️", price: 500.00, image: "https://cdn.shopify.com/s/files/1/0740/2464/8948/files/DIJESCYCADENA.png?v=1776295155", sizes: null },
+            { id: 14, cat: "Joyeria", name: "COMPLETE STAR CHAIN COLLECTION ⛓️", price: 500.00, image: "https://cdn.shopify.com/s/files/1/0740/2464/8948/files/DIJESTARYCADENA.png?v=1776295102", sizes: null },
+            { id: 15, cat: "Joyeria", name: "LOGO SHC PENDANT ⛓️", price: 300.00, image: "https://cdn.shopify.com/s/files/1/0740/2464/8948/files/DIJESC.png?v=1776295055", sizes: null },
+            { id: 16, cat: "Joyeria", name: "STAR PENDANT ⛓️", price: 300.00, image: "https://cdn.shopify.com/s/files/1/0740/2464/8948/files/WhatsAppImage2026-04-11at14.31.44.png?v=1776294444", sizes: null },
+            { id: 17, cat: "Paquete", name: "MISTARY BOX - 5 HATS 📦", price: 4000.00, image: "https://cdn.shopify.com/s/files/1/0740/2464/8948/files/starhats-box.png?v=1787963041", sizes: null },
+            { id: 18, cat: "Paquete", name: "5-shirt bundle 📦", price: 3500.00, image: "https://cdn.shopify.com/s/files/1/0740/2464/8948/files/star-hats.png?v=1788565847", sizes: [{ t: "XS", ok: true }, { t: "S", ok: true }, { t: "M", ok: true }, { t: "L", ok: false }, { t: "XL", ok: false }] },
+            { id: 19, cat: "Paquete", name: "MINI MISTARY BOX - 2 HATS 📦", price: 1800.00, image: "https://cdn.shopify.com/s/files/1/0740/2464/8948/files/starhats-box.png?v=1787963041", sizes: null }
         ];
+
+        // Orden de las secciones de la rejilla.
+        const catOrder = ["Gorra", "Playera", "Piel", "Joyeria", "Paquete"];
+        const catLabel = {
+            Gorra: "Gorras",
+            Playera: "Playeras",
+            Piel: "Piel",
+            Joyeria: "Joyería",
+            Paquete: "Paquetes"
+        };
 
         let cart = [];
         let currentSelectedHatId = null;
 
         // Generador de Código de Orden
         function generateOrderNumber(hatName, typePrefix) {
-            const prefix = hatName.substring(0, 2).toUpperCase().replace(/[^A-Z]/g, 'X'); 
+            // Las dos primeras LETRAS del nombre. Antes se tomaban los dos primeros
+            // caracteres, así que un producto como "5-shirt bundle" dejaba el prefijo
+            // vacío y la orden salía como "P-123456".
+            const letras = (hatName || '').toUpperCase().replace(/[^A-Z]/g, '');
+            const prefix = (letras + 'XX').substring(0, 2);
             const randomDigits = Math.floor(100000 + Math.random() * 900000).toString();
             return `${prefix}${typePrefix}-${randomDigits}`;
         }
@@ -883,96 +873,104 @@
             if (typeof lucide !== 'undefined') lucide.createIcons();
 
             // Selectores
-            const tabPagos = document.getElementById('tab-pagos');
-            const tabApartados = document.getElementById('tab-apartados');
-            const contentPagos = document.getElementById('content-pagos');
-            const contentApartados = document.getElementById('content-apartados');
-            
-            // Containers Grid
             const gridPago = document.getElementById('product-grid-pago');
-            const gridApartado = document.getElementById('product-grid-apartado');
-            const hiddenApartadoInput = document.getElementById('selected-hat-apartado-id');
-
             const quantityModal = document.getElementById('quantity-modal');
             const cartSummary = document.getElementById('cart-summary');
             const totalContainer = document.getElementById('total-container');
             const totalPriceEl = document.getElementById('total-price');
 
-            // --- Lógica de Pestañas ---
-            tabPagos.addEventListener('click', () => {
-                if (tabPagos.classList.contains('active')) return;
-                tabPagos.classList.add('active');
-                tabApartados.classList.remove('active');
-                contentPagos.style.display = 'block';
-                contentApartados.style.display = 'none';
-                if (typeof lucide !== 'undefined') lucide.createIcons();
-            });
-
-            tabApartados.addEventListener('click', () => {
-                if (tabApartados.classList.contains('active')) return;
-                tabApartados.classList.add('active');
-                tabPagos.classList.remove('active');
-                contentApartados.style.display = 'block';
-                contentPagos.style.display = 'none';
-                if (typeof lucide !== 'undefined') lucide.createIcons();
-            });
-
-            // --- RENDERIZAR GRIDS DE PRODUCTOS ---
-            function renderProductGrid(container, isSingleSelection) {
+            // --- RENDERIZAR LA REJILLA DE PRODUCTOS ---
+            function renderProductGrid(container) {
                 container.innerHTML = "";
-                hatData.forEach(hat => {
-                    const card = document.createElement('div');
-                    card.className = "product-card group";
-                    card.dataset.id = hat.id;
-                    
-                    // Contenido visual
-                    card.innerHTML = `
-                        <div class="product-image-container">
-                            <img src="${hat.image}" alt="${hat.name}" onerror="this.onerror=null; this.src='https://placehold.co/400x400/222222/FFFFFF?text=Falta+Imagen';">
-                            ${isSingleSelection ? 
-                                '<div class="check-badge"><i data-lucide="check" class="w-4 h-4"></i></div>' : 
-                                '<div class="add-badge"><i data-lucide="plus" class="w-4 h-4"></i></div>'}
-                        </div>
-                        <div class="product-info">
-                            <h4>${hat.name}</h4>
-                            <p>${formatMoney(hat.price)}</p>
-                        </div>
-                    `;
 
-                    // Event Listener Click
-                    card.addEventListener('click', () => {
-                        if (isSingleSelection) {
-                            // Lógica para Apartado (Selección Única)
-                            // Remover selected de todos
-                            const allCards = container.querySelectorAll('.product-card');
-                            allCards.forEach(c => c.classList.remove('selected'));
-                            // Añadir a este
-                            card.classList.add('selected');
-                            // Actualizar input oculto
-                            hiddenApartadoInput.value = hat.id;
-                        } else {
-                            // Lógica para Pago Completo (Abrir Modal de Carrito)
-                            openQuantityModal(hat);
-                        }
+                for (const cat of catOrder) {
+                    const delGrupo = hatData.filter(h => h.cat === cat);
+                    if (delGrupo.length === 0) continue;
+
+                    // Encabezado de la sección
+                    const titulo = document.createElement('div');
+                    titulo.className = 'cat-title';
+                    titulo.innerHTML = `<span>${catLabel[cat] || cat}</span><span class="cat-count">${delGrupo.length}</span>`;
+                    container.appendChild(titulo);
+
+                    // Rejilla de esa sección
+                    const rejilla = document.createElement('div');
+                    rejilla.className = 'product-grid';
+
+                    delGrupo.forEach(hat => {
+                        const card = document.createElement('div');
+                        card.className = "product-card group";
+                        card.dataset.id = hat.id;
+
+                        const disponibles = hat.sizes ? hat.sizes.filter(s => s.ok) : null;
+                        const aviso = disponibles
+                            ? `<p class="size-hint">${disponibles.map(s => s.t).join(' · ')}</p>`
+                            : '';
+
+                        card.innerHTML = `
+                            <div class="product-image-container">
+                                <img src="${hat.image}" alt="${hat.name}" loading="lazy" onerror="this.onerror=null; this.src='https://placehold.co/400x400/222222/FFFFFF?text=Falta+Imagen';">
+                                <div class="add-badge"><i data-lucide="plus" class="w-4 h-4"></i></div>
+                            </div>
+                            <div class="product-info">
+                                <h4>${hat.name}</h4>
+                                <p>${formatMoney(hat.price)}</p>
+                                ${aviso}
+                            </div>
+                        `;
+
+                        card.addEventListener('click', () => openQuantityModal(hat));
+                        rejilla.appendChild(card);
                     });
 
-                    container.appendChild(card);
-                });
-                
+                    container.appendChild(rejilla);
+                }
+
                 if (typeof lucide !== 'undefined') lucide.createIcons();
             }
 
-            // Renderizar ambos grids
-            renderProductGrid(gridPago, false); // False = Modo Carrito
-            renderProductGrid(gridApartado, true); // True = Modo Selección Única
+            renderProductGrid(gridPago);
 
             // --- Modal de Cantidad ---
+            const sizeWrap = document.getElementById('modal-size-wrap');
+            const sizeGrid = document.getElementById('modal-sizes');
+            const sizeError = document.getElementById('modal-size-error');
+            let currentSize = null;
+
             function openQuantityModal(hat) {
                 currentSelectedHatId = hat.id;
+                currentSize = null;
                 document.getElementById('modal-hat-name').textContent = hat.name;
                 document.getElementById('modal-hat-price').textContent = formatMoney(hat.price);
                 document.getElementById('modal-hat-image').src = hat.image;
                 document.getElementById('modal-quantity').value = '1';
+                sizeError.style.display = 'none';
+
+                // Tallas: solo para las piezas que las tienen. Las agotadas se pintan
+                // tachadas y no se pueden elegir.
+                sizeGrid.innerHTML = "";
+                if (hat.sizes) {
+                    hat.sizes.forEach(s => {
+                        const chip = document.createElement('button');
+                        chip.type = 'button';
+                        chip.className = 'size-chip' + (s.ok ? '' : ' disabled');
+                        chip.textContent = s.t;
+                        chip.title = s.ok ? '' : 'Agotada';
+                        if (s.ok) {
+                            chip.addEventListener('click', () => {
+                                sizeGrid.querySelectorAll('.size-chip').forEach(c => c.classList.remove('selected'));
+                                chip.classList.add('selected');
+                                currentSize = s.t;
+                                sizeError.style.display = 'none';
+                            });
+                        }
+                        sizeGrid.appendChild(chip);
+                    });
+                    sizeWrap.style.display = 'block';
+                } else {
+                    sizeWrap.style.display = 'none';
+                }
+
                 quantityModal.style.display = 'flex';
                 // Resetear icono
                 setTimeout(() => { if (typeof lucide !== 'undefined') lucide.createIcons(); }, 10);
@@ -981,6 +979,7 @@
             document.getElementById('modal-cancel-button').addEventListener('click', () => {
                 quantityModal.style.display = 'none';
                 currentSelectedHatId = null;
+                currentSize = null;
             });
 
             document.getElementById('modal-confirm-button').addEventListener('click', () => {
@@ -988,17 +987,27 @@
                 if (quantity < 1 || !currentSelectedHatId) return;
 
                 const hat = hatData.find(h => h.id === currentSelectedHatId);
-                const existingItem = cart.find(item => item.id === hat.id);
-                
+
+                // Si la pieza tiene tallas, la talla es obligatoria: sin ella el
+                // equipo no sabe qué mandar.
+                if (hat.sizes && !currentSize) {
+                    sizeError.style.display = 'block';
+                    return;
+                }
+
+                // Dos tallas de la misma playera son dos renglones distintos.
+                const existingItem = cart.find(item => item.id === hat.id && item.size === currentSize);
+
                 if (existingItem) {
                     existingItem.quantity += quantity;
                 } else {
-                    cart.push({ ...hat, quantity });
+                    cart.push({ ...hat, size: currentSize, quantity });
                 }
 
                 updateCartSummary();
                 quantityModal.style.display = 'none';
                 currentSelectedHatId = null;
+                currentSize = null;
             });
 
             // --- Actualizar Carrito ---
@@ -1019,7 +1028,7 @@
                         <div class="flex items-center space-x-3">
                             <img src="${item.image}" class="w-12 h-12 rounded object-cover border border-gray-600">
                             <div>
-                                <p class="font-semibold text-white text-sm">${item.name}</p>
+                                <p class="font-semibold text-white text-sm">${item.name}${item.size ? `<span class="cart-size">${item.size}</span>` : ''}</p>
                                 <p class="text-xs text-gray-400">Cant: ${item.quantity} x ${formatMoney(item.price)}</p>
                             </div>
                         </div>
@@ -1103,10 +1112,6 @@
                 'upload-box-pago', 'comprobante-pago', 'upload-placeholder-pago', 
                 'preview-container-pago', 'preview-img-pago', 'change-file-pago'
             );
-            setupCustomUpload(
-                'upload-box-apartado', 'comprobante-apartado', 'upload-placeholder-apartado', 
-                'preview-container-apartado', 'preview-img-apartado', 'change-file-apartado'
-            );
 
             // --- Validaciones y Envío ---
             function validateEmail(id1, id2, errorEl) {
@@ -1188,7 +1193,9 @@
                     fd.append('email', document.getElementById('email-pago').value);
                     fd.append('telefono', document.getElementById('telefono-pago').value);
                     fd.append('direccion', direccionCompleta);
-                    fd.append('pedido', cart.map(i => `${i.name} (x${i.quantity})`).join(', '));
+                    // La talla va DENTRO de 'pedido' a propósito: así el flujo de n8n
+                    // y la hoja siguen recibiendo exactamente los mismos campos.
+                    fd.append('pedido', cart.map(i => `${i.name}${i.size ? ' - Talla ' + i.size : ''} (x${i.quantity})`).join(', '));
                     fd.append('total', totalPriceEl.textContent);
                     fd.append('hora_de_pago', new Date().toISOString());
                     fd.append('comprobante', document.getElementById('comprobante-pago').files[0]);
@@ -1202,58 +1209,6 @@
                 } catch (err) {
                     console.error(err);
                     errorEl.textContent = "Hubo un problema de conexión. Intenta de nuevo.";
-                    errorEl.style.display = 'block';
-                } finally {
-                    setLoading(btn, false);
-                }
-            });
-
-            // ENVÍO DE APARTADO
-            document.getElementById('form-apartado').addEventListener('submit', async (e) => {
-                e.preventDefault();
-                const errorEl = document.getElementById('error-message-apartado');
-                errorEl.style.display = 'none';
-
-                if (!validateEmail('email-apartado', 'confirm-email-apartado', errorEl)) return;
-                
-                // Validación con input oculto
-                const selectedId = document.getElementById('selected-hat-apartado-id').value;
-                if (!selectedId) {
-                    errorEl.textContent = "Selecciona qué vas a apartar (Haz clic en la imagen).";
-                    errorEl.style.display = 'block';
-                    return;
-                }
-                
-                if (!validateFile('comprobante-apartado', errorEl)) return;
-
-                const btn = e.target.querySelector('.submit-button');
-                setLoading(btn, true);
-
-                try {
-                    const hat = hatData.find(h => h.id == selectedId);
-                    const hatName = hat ? hat.name : "Desconocido";
-
-                    const orderNum = generateOrderNumber(hatName, 'A');
-                    const fd = new FormData();
-                    fd.append('tipo_de_pago', 'APARTADO');
-                    fd.append('orden', orderNum);
-                    fd.append('nombre', document.getElementById('nombre-apartado').value);
-                    fd.append('instagram', document.getElementById('instagram-apartado').value.replace('@',''));
-                    fd.append('email', document.getElementById('email-apartado').value);
-                    fd.append('telefono', document.getElementById('telefono-apartado').value);
-                    fd.append('gorra_apartada', hatName);
-                    fd.append('hora_de_pago', new Date().toISOString());
-                    fd.append('comprobante', document.getElementById('comprobante-apartado').files[0]);
-
-                    const res = await fetch(webhookUrl, { method: 'POST', body: fd });
-                    if (!res.ok) throw new Error('Error al enviar');
-
-                    document.getElementById('success-order-number').textContent = orderNum;
-                    document.getElementById('success-modal').style.display = 'flex';
-
-                } catch (err) {
-                    console.error(err);
-                    errorEl.textContent = "Error de conexión. Intenta de nuevo.";
                     errorEl.style.display = 'block';
                 } finally {
                     setLoading(btn, false);
